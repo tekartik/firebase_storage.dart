@@ -105,12 +105,23 @@ class FileUploadRequestData extends FileData {
   /// Cache control.
   String? cacheControl;
 
+  /// Content disposition.
+  String? contentDisposition;
+
+  /// Custom metadata.
+  Map<String, String>? metadata;
+
   @override
   void fromMap(Map map) {
     super.fromMap(map);
     data = (map['data'] as List).cast<int>();
     contentType = map['contentType'] as String?;
     cacheControl = map['cacheControl'] as String?;
+    contentDisposition = map['contentDisposition'] as String?;
+    var custom = map['metadata'];
+    metadata = custom is Map
+        ? {for (var entry in custom.entries) '${entry.key}': '${entry.value}'}
+        : null;
   }
 
   @override
@@ -122,6 +133,12 @@ class FileUploadRequestData extends FileData {
     }
     if (cacheControl != null) {
       map['cacheControl'] = cacheControl;
+    }
+    if (contentDisposition != null) {
+      map['contentDisposition'] = contentDisposition;
+    }
+    if (metadata != null) {
+      map['metadata'] = metadata;
     }
     return map;
   }

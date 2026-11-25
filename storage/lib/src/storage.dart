@@ -178,9 +178,34 @@ class StorageUploadFileOptions {
   /// backend default applies.
   final String? cacheControl;
 
-  /// Creates upload options. [contentType] and [cacheControl] are `null` by
-  /// default, meaning they are not sent.
-  StorageUploadFileOptions({this.contentType, this.cacheControl});
+  /// The `Content-Disposition` value served with the file (e.g.
+  /// `'attachment; filename="report.pdf"'` for a file to save rather than
+  /// to show).
+  ///
+  /// `null` (the default) means none is set and the backend default
+  /// applies. An implementation that cannot set it ignores it.
+  final String? contentDisposition;
+
+  /// Custom metadata stored with the file, text values by key.
+  ///
+  /// Firebase Storage reads the download tokens of a file there, in the
+  /// key `firebaseStorageDownloadTokens`: a file uploaded with a token of
+  /// its own can be read at its download url with that token, whatever
+  /// the security rules say.
+  ///
+  /// `null` (the default) means none is set. An implementation that cannot
+  /// store it ignores it.
+  final Map<String, String>? metadata;
+
+  /// Creates upload options. [contentType], [cacheControl],
+  /// [contentDisposition] and [metadata] are `null` by default, meaning
+  /// they are not sent.
+  StorageUploadFileOptions({
+    this.contentType,
+    this.cacheControl,
+    this.contentDisposition,
+    this.metadata,
+  });
 }
 
 /// The entrypoint for Firebase Storage operations.

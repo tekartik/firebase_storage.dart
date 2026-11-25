@@ -76,6 +76,53 @@ void main() {
       expect(file.bucket, bucket);
       await app.delete();
     });
+    test('upload options: content disposition and custom metadata', () async {
+      var app = newFirebaseAppLocal();
+      var storageService = newStorageServiceFs(
+        fileSystem: newFileSystemMemory(),
+      );
+      var bucket = storageService.storage(app).bucket();
+      var bytes = Uint8List.fromList([1, 2, 3]);
+      // None given: none kept.
+      await bucket.file('plain.bin').upload(bytes);
+      var plain =
+          await bucket.file('plain.bin').getMetadata() as FileMetadataFs;
+      expect(plain.contentDisposition, isNull);
+      expect(plain.metadata, isNull);
+      expect(plain.toMap().keys, isNot(contains('metadata')));
+
+      await bucket
+          .file('report.pdf')
+          .upload(
+            bytes,
+            options: StorageUploadFileOptions(
+              contentType: 'application/pdf',
+              contentDisposition: 'attachment; filename="report.pdf"',
+              metadata: {'firebaseStorageDownloadTokens': 'abc', 'kind': 'x'},
+            ),
+          );
+      // Kept with the file, read again from its stored meta.
+      var metadata =
+          await bucket.file('report.pdf').getMetadata() as FileMetadataFs;
+      expect(metadata.contentType, 'application/pdf');
+      expect(metadata.contentDisposition, 'attachment; filename="report.pdf"');
+      expect(metadata.metadata, {
+        'firebaseStorageDownloadTokens': 'abc',
+        'kind': 'x',
+      });
+      expect(FileMetadataFs.fromMap(metadata.toMap()).metadata, {
+        'firebaseStorageDownloadTokens': 'abc',
+        'kind': 'x',
+      });
+      expect(await bucket.file('report.pdf').readAsBytes(), bytes);
+      // Uploaded again without them: gone.
+      await bucket.file('report.pdf').upload(bytes);
+      metadata =
+          await bucket.file('report.pdf').getMetadata() as FileMetadataFs;
+      expect(metadata.contentDisposition, isNull);
+      expect(metadata.metadata, isNull);
+      await app.delete();
+    });
     test('delete without metadata', () async {
       var app = newFirebaseAppLocal();
       var fs = newFileSystemMemory();

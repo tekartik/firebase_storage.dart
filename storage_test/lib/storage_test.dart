@@ -416,6 +416,27 @@ void runStorageAppTests(
         metadata = await file.getMetadata();
         expect(metadata.cacheControl, isNull);
       });
+      test('file_with_content_disposition_and_metadata', () async {
+        // Taken by every implementation (kept where the backend can, the
+        // file metadata does not read them back): the file is there, as
+        // it was sent.
+        var content = 'storage_with_content_disposition_test';
+        var file = bucket.file(
+          filePath('test/with_content_disposition/file0.txt'),
+        );
+        await file.upload(
+          utf8.encode(content),
+          options: StorageUploadFileOptions(
+            contentType: 'text/plain',
+            contentDisposition: 'attachment; filename="file0.txt"',
+            metadata: {'kind': 'test'},
+          ),
+        );
+        var metadata = await file.getMetadata();
+        expect(metadata.size, content.length);
+        expect(metadata.contentType, 'text/plain');
+        expect(await file.readAsString(), content);
+      });
       test('file_with_detected_meta', () async {
         var content = 'storage_with_meta_detected_test';
         var file = bucket.file(filePath('test/with_detected_meta/file0.txt'));

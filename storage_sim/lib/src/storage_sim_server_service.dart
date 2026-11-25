@@ -138,6 +138,8 @@ class _StorageSimPluginServer {
       options: StorageUploadFileOptions(
         contentType: requestData.contentType,
         cacheControl: requestData.cacheControl,
+        contentDisposition: requestData.contentDisposition,
+        metadata: requestData.metadata,
       ),
     );
   }

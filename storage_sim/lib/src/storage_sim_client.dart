@@ -165,7 +165,9 @@ class _FileSim with FileMixin implements File {
       ..name = name
       ..data = bytes
       ..contentType = options?.contentType
-      ..cacheControl = options?.cacheControl;
+      ..cacheControl = options?.cacheControl
+      ..contentDisposition = options?.contentDisposition
+      ..metadata = options?.metadata;
 
     await simClient.sendRequest<void>(
       StorageSimServerService.serviceName,

@@ -86,6 +86,8 @@ class FileFs with FileMixin implements File {
         size: size,
         contentType: contentType,
         cacheControl: options?.cacheControl,
+        contentDisposition: options?.contentDisposition,
+        metadata: options?.metadata,
       );
       // Write meta
       // print('fsMetaFile: $fsMetaFile');
@@ -405,12 +407,22 @@ class FileMetadataFs implements FileMetadata {
   @override
   final String? cacheControl;
 
+  /// Content-Disposition value the file was uploaded with
+  /// (`StorageUploadFileOptions.contentDisposition`), null when none.
+  final String? contentDisposition;
+
+  /// Custom metadata the file was uploaded with
+  /// (`StorageUploadFileOptions.metadata`), null when none.
+  final Map<String, String>? metadata;
+
   Map<String, Object?> toMap() => {
     'md5Hash': md5Hash,
     'dateUpdated': dateUpdated.toUtc().toIso8601String(),
     'size': size,
     if (contentType != null) 'contentType': contentType,
     if (cacheControl != null) 'cacheControl': cacheControl,
+    if (contentDisposition != null) 'contentDisposition': contentDisposition,
+    if (metadata != null) 'metadata': metadata,
   };
 
   FileMetadataFs({
@@ -419,6 +431,8 @@ class FileMetadataFs implements FileMetadata {
     required this.size,
     required this.contentType,
     this.cacheControl,
+    this.contentDisposition,
+    this.metadata,
   });
 
   factory FileMetadataFs.fromMap(Map map) {
@@ -427,12 +441,20 @@ class FileMetadataFs implements FileMetadata {
     var size = mapIntValue(map, 'size')!;
     var contentType = mapStringValue(map, 'contentType');
     var cacheControl = mapStringValue(map, 'cacheControl');
+    var metadata = map['metadata'];
     return FileMetadataFs(
       md5Hash: md5Hash,
       dateUpdated: dateUpdated,
       size: size,
       contentType: contentType,
       cacheControl: cacheControl,
+      contentDisposition: mapStringValue(map, 'contentDisposition'),
+      metadata: metadata is Map
+          ? {
+              for (var entry in metadata.entries)
+                '${entry.key}': '${entry.value}',
+            }
+          : null,
     );
   }
 }
